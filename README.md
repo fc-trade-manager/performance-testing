@@ -3,6 +3,7 @@
 **English** | [Português (BR)](README.pt-BR.md)
 
 ![k6](https://img.shields.io/badge/k6-load%20testing-7D64FF?logo=k6&logoColor=white)
+[![qa](https://github.com/fc-trade-manager/environment/actions/workflows/qa.yml/badge.svg)](https://github.com/fc-trade-manager/environment/actions/workflows/qa.yml)
 
 **Performance tests** for the [FC Trade Manager](https://github.com/fc-trade-manager/backend) API, written with **k6**. They show that the API handles the expected usage of a portfolio demo and find the points that degrade first. They follow the performance section of the [test plan](https://github.com/fc-trade-manager/docs).
 
@@ -23,6 +24,7 @@
 - [Reports](#reports)
 - [How the suite works](#how-the-suite-works)
 - [Known limitations](#known-limitations)
+- [Continuous integration](#continuous-integration)
 - [Related repositories](#related-repositories)
 
 ---
@@ -130,6 +132,11 @@ $env:K6_WEB_DASHBOARD="true"; $env:K6_WEB_DASHBOARD_EXPORT="reports/PF-04-dashbo
 
 - Do not run two scenarios at the same time on the same database: prices are global.
 - The pool users are fixed accounts, an exception to the "no fixed accounts" rule of the functional tests, to allow the volume SQL.
+- In the CI pipeline the scenarios run on a shared 2-vCPU GitHub runner, together with the API and the database. PF-01, PF-02, PF-03 and PF-05 run there; PF-04 (stress) does not, because the runner would be the bottleneck. If a limit was relaxed for the runner (`T_READ`, `T_WRITE`), the values are in the `perf` job of the `qa` workflow.
+
+## Continuous integration
+
+This suite runs in the `qa` workflow of the [environment](https://github.com/fc-trade-manager/environment#continuous-integration-qa-pipeline) repository, against a fresh test-mode stack on every run. See that README for how to trigger it and where the reports are.
 
 ## Related repositories
 
